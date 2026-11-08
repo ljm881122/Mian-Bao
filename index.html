@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mian&amp;Bao SOP">
 <meta name="theme-color" content="#12302A">
-<meta name="build" content="20261108032000">
+<meta name="build" content="20261108033000">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -747,7 +747,12 @@
   .sr-snip{font-size:calc(12.5px * var(--fs)) !important;}
   .set-gap{margin-top:20px;}
   /* calculators: clear all */
-  .recipe-head.has-act{display:flex; align-items:flex-start; justify-content:space-between; gap:14px;}
+  .dish-thumb.ph{cursor:default; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    background:rgba(216,183,124,.04); border:1px dashed rgba(216,183,124,.45); box-shadow:none; color:rgba(227,196,136,.7);}
+.dish-thumb.ph::after{display:none;}
+.dish-thumb.ph svg{width:24px; height:24px;}
+.dish-thumb.ph span{font-size:10px; line-height:1.2; text-align:center; padding:0 6px; letter-spacing:.02em;}
+.recipe-head.has-act{display:flex; align-items:flex-start; justify-content:space-between; gap:14px;}
   .recipe-head.has-act::after{display:none;}
   .recipe-head.has-act .rh-txt{min-width:0; flex:1;}
   .recipe-head.has-act .rh-txt::after{content:''; display:block; width:28px; height:2px; margin-top:12px; background:var(--gold); opacity:.8;}
@@ -2843,10 +2848,10 @@ function render(){
     if(d.tool==='pay'){ view.innerHTML=`
       <div class="recipe-head has-act"><div class="rh-txt"><h1 class="serif">${L(d.n)}</h1><p class="sub">${SUB(d.n)}</p></div><button class="calc-clr" onclick="payClear()" aria-label="${u.clrAll}"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>${u.clrS}</button></div>${payHTML()}`; payCalc(); renderDone(s); return; }
     if(d.pend){ view.innerHTML=`
-      <div class="recipe-head"><div class="rh-txt"><h1 class="serif">${L(d.n)}</h1><p class="sub">${SUB(d.n)}</p></div></div>
+      <div class="recipe-head${thumbHTML(st,d)?' has-img':''}"><div class="rh-txt"><h1 class="serif">${L(d.n)}</h1><p class="sub">${SUB(d.n)}</p></div>${thumbHTML(st,d)}</div>
       <div class="pend-box">${st.doc?u.pendC:u.pending}</div>${rel}`; } else {
     view.innerHTML=`
-      <div class="recipe-head${d.img&&IMGS[d.img]?' has-img':''}"><div class="rh-txt"><h1 class="serif">${L(d.n)}</h1><p class="sub">${SUB(d.n)}</p></div>${d.img&&IMGS[d.img]?`<button class="dish-thumb" onclick="openPhoto('${d.img}','${L(d.n).replace(/'/g,"")}')" aria-label="photo"><img src="${IMGS[d.img]}" alt=""></button>`:''}</div>
+      <div class="recipe-head${thumbHTML(st,d)?' has-img':''}"><div class="rh-txt"><h1 class="serif">${L(d.n)}</h1><p class="sub">${SUB(d.n)}</p></div>${thumbHTML(st,d)}</div>
       ${algHTML(s.si,s.di)}${d.intro?`<div class="note intro">${L(d.intro)}</div>`:''}
       ${d.serve?`<div class="section-label">${u.std}</div><div class="formula">${L(d.serve).map((t,j)=>`<div class="${j?'pt':'val'}">${hl(t)}</div>`).join('')}${fohHTML(d)}</div>`:''}${d.serve?vagueHTML(d):''}
       ${d.pre?`<div class="section-label">${L(d.pre.lab)}</div><ol class="steps">${L(d.pre.p).map(t=>`<li><span>${hl(t)}</span></li>`).join('')}</ol>`:''}
@@ -2885,6 +2890,13 @@ function renderDone(s){ const sr=document.getElementById('scrollRoot'); sr.datas
   if(window.__wakePoke) window.__wakePoke(); navSave(); }
 function openStation(k){if(!allowed(DATA[k]))return;SQ='';stack.push({level:'station',si:k});render();navPush();}
 function openGroup(a,g){SQ='';stack.push({level:'group',si:a,gi:g});render();navPush();}
+/* product photo: real thumb, or a reserved slot for 面点/制面/小吃 products until a photo is added */
+function thumbHTML(st,d){
+  if(d.img&&IMGS[d.img]) return `<button class="dish-thumb" onclick="openPhoto('${d.img}','${L(d.n).replace(/'/g,"")}')" aria-label="photo"><img src="${IMGS[d.img]}" alt=""></button>`;
+  if(st.kind!=='std'||d.n[0]==='其他') return '';
+  const t={zh:'照片待更新',en:'Photo coming soon',es:'Foto próximamente'}[lang]||'Photo coming soon';
+  return `<div class="dish-thumb ph" role="img" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg><span>${t}</span></div>`;
+}
 function openDish(a,b){SQ='';stack.push({level:'dish',si:a,di:b});render();navPush();}
 let CALC=null;
 function calcFmt(v,cnt){ if(!isFinite(v)) return '—'; const r=cnt?Math.round(v*100)/100:(v>=100?Math.round(v):Math.round(v*10)/10); return String(r); }
